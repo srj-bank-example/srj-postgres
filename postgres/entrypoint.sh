@@ -28,6 +28,8 @@ cleanup() { if [ "$TEMP_STARTED" = 1 ]; then "$PGBIN/pg_ctl" -D "$PGDATA" -m imm
 trap cleanup EXIT
 trap 'cleanup; exit 1' INT TERM
 if [ ! -f "$PGDATA/.srj-postgres-initialized" ]; then
+  find "$PGDATA" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
+  find /pg/backup -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
   "$PGBIN/initdb" -D "$PGDATA" --encoding=UTF8 --locale=C.UTF-8 --data-checksums \
     --username="$POSTGRES_USER" --auth-local=trust --auth-host=scram-sha-256 >/dev/null
   PRELOAD_OPT=""; [ -n "$PRELOAD_LIBS" ] && PRELOAD_OPT="-c shared_preload_libraries=$PRELOAD_LIBS"
