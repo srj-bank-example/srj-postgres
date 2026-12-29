@@ -1,0 +1,249 @@
+name: srj-postgres
+
+services:
+  postgres:
+    image: ghcr.io/srj-bank-example/srj-postgres:18.7-1
+    user: "0:0"
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-srj-local-admin-pass}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      SRJ_DBA_PASSWORD: ${SRJ_DBA_PASSWORD:-srj-local-dba-pass}
+      SRJ_MONITOR_PASSWORD: ${SRJ_MONITOR_PASSWORD:-srj-local-monitor-pass}
+      SRJ_REPL_PASSWORD: ${SRJ_REPL_PASSWORD:-srj-local-repl-pass}
+      PGBACKREST_RETENTION_FULL: ${PGBACKREST_RETENTION_FULL:-2}
+      PGBACKREST_RETENTION_DIFF: ${PGBACKREST_RETENTION_DIFF:-3}
+      PGDATA: /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - postgres_logs:/pg/log
+      - postgres_backup:/pg/backup
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "/var/run/postgresql", "-p", "5432"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+
+  pgadmin:
+    image: dpage/pgadmin4:9.20.0
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@local.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-srj-local-pgadmin}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_REPLACE_SERVERS_ON_STARTUP: "True"
+      PGPASS_FILE: /pgpass
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-18083}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    configs:
+      - source: pgadmin_servers
+        target: /pgadmin4/servers.json
+      - source: pgpass
+        target: /pgpass
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/venv/bin/python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1/misc/ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  pgbadger:
+    image: ghcr.io/srj-bank-example/srj-postgres-pgbadger:14.0
+    environment:
+      PGBADGER_LOG_DIR: /pg/log
+      PGBADGER_REPORT_DIR: /var/www/pgbadger
+      PGBADGER_REFRESH_SECONDS: ${PGBADGER_REFRESH_SECONDS:-300}
+      PGBADGER_JOBS: ${PGBADGER_JOBS:-1}
+    ports:
+      - "127.0.0.1:${PGBADGER_PORT:-18082}:8080"
+    volumes:
+      - postgres_logs:/pg/log:ro
+      - pgbadger_reports:/var/www/pgbadger
+    tmpfs:
+      - /tmp
+    read_only: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  pghero:
+    image: ankane/pghero:v4.1.1
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-srj-local-admin-pass}@postgres:5432/${POSTGRES_DB:-postgres}?options=-csearch_path%3Dmonitor,public
+    ports:
+      - "127.0.0.1:${PGHERO_PORT:-18080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  powa:
+    image: powateam/powa-web:5.3.1
+    ports:
+      - "127.0.0.1:${POWA_PORT:-18081}:8888"
+    configs:
+      - source: powa_config
+        target: /etc/powa-web.conf
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  pgtune:
+    image: ghcr.io/srj-bank-example/srj-postgres-pgtune:0.1.0-b84749183c8d
+    ports:
+      - "127.0.0.1:${PGTUNE_PORT:-18079}:5173"
+    tmpfs:
+      - /tmp
+    read_only: true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 32M
+
+  ferretdb:
+    image: ferretdb/ferretdb:2.7.0
+    environment:
+      FERRETDB_POSTGRESQL_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-srj-local-admin-pass}@postgres:5432/${POSTGRES_DB:-postgres}?sslmode=disable
+    ports:
+      - "127.0.0.1:${FERRETDB_PORT:-27017}:27017"
+    volumes:
+      - ferretdb_state:/state
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/ferretdb", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M
+
+  pgbadger-generate:
+    image: ghcr.io/srj-bank-example/srj-postgres-pgbadger:14.0
+    profiles: ["pgbadger-generate"]
+    network_mode: none
+    restart: "no"
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["set -eu; for f in /pg/log/postgresql-*.json; do [ -f \"$$f\" ] || { echo 'no JSON logs found' >&2; exit 1; }; done; exec /usr/local/bin/pgbadger --format jsonlog --outdir /var/www/pgbadger --jobs 1 /pg/log/postgresql-*.json"]
+    volumes:
+      - postgres_logs:/pg/log:ro
+      - pgbadger_reports:/var/www/pgbadger
+
+networks:
+  app-network:
+    name: srj-postgres-network
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: srj-postgres-postgres-data
+  postgres_logs:
+    name: srj-postgres-postgres-logs
+  postgres_backup:
+    name: srj-postgres-postgres-backup
+  pgadmin_data:
+    name: srj-postgres-pgadmin-data
+  pgbadger_reports:
+    name: srj-postgres-pgbadger-reports
+  ferretdb_state:
+    name: srj-postgres-ferretdb-state
+
+configs:
+  pgadmin_servers:
+    file: ./pgadmin/servers.json
+  pgpass:
+    content: "postgres:5432:*:${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-srj-local-admin-pass}\n"
+  powa_config:
+    content: |
+      servers = { 'postgres': { 'host': 'postgres', 'port': '5432', 'database': 'postgres', 'username': '${POSTGRES_USER:-postgres}', 'password': '${POSTGRES_PASSWORD:-srj-local-admin-pass}', 'query': {'client_encoding': 'utf8'} } }
+      cookie_secret = "${POWA_COOKIE_SECRET:-srj-local-powa-cookie-secret}"

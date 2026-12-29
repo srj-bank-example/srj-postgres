@@ -1,0 +1,115 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  MONGO_CLIENT_IMAGE: mongo:8.3.18-noble
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Validate image references
+        run: docker run --rm -v "$PWD:/repo" -w /repo alpine:3.25.1 sh scripts/check-docker-images.sh .
+      - name: Validate Compose
+        run: docker compose --env-file .env.example -f compose.yaml config --quiet
+      - name: Shell syntax
+        run: sh -n postgres/entrypoint.sh postgres/render-pgbackrest.sh postgres/generate-extensions-sql.sh postgres/initdb/*.sh pgbadger/entrypoint.sh scripts/ci/smoke.sh scripts/check-docker-images.sh
+  build:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
+      - uses: docker/login-action@v4.8.0
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build PostgreSQL
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./postgres
+          file: ./postgres/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ghcr.io/srj-bank-example/srj-postgres:18.7-1
+          cache-from: type=gha,scope=postgres
+          cache-to: type=gha,mode=max,scope=postgres
+      - name: Build pgBadger
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./pgbadger
+          file: ./pgbadger/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ghcr.io/srj-bank-example/srj-postgres-pgbadger:14.0
+          build-args: |
+            PGBADGER_VERSION=14.0
+            PGBADGER_SHA256=C09EEF8A06E46C858E63E442B9D7B2219CFB79991C97D2A62F12CB29FFF91467
+          cache-from: type=gha,scope=pgbadger
+          cache-to: type=gha,mode=max,scope=pgbadger
+      - name: Build pgTune
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./pgtune
+          file: ./pgtune/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          load: ${{ github.event_name == 'pull_request' }}
+          tags: ghcr.io/srj-bank-example/srj-postgres-pgtune:0.1.0-b84749183c8d
+          build-args: |
+            PGTUNE_REPO=https://github.com/le0pard/pgtune.git
+            PGTUNE_COMMIT=b84749183c8d067c504dfafd67dae1b31018566c
+          cache-from: type=gha,scope=pgtune
+          cache-to: type=gha,mode=max,scope=pgtune
+  smoke:
+    needs: [validate, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
+      - uses: docker/login-action@v4.8.0
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull published images
+        if: github.event_name != 'pull_request'
+        run: docker compose --env-file .env.example -f compose.yaml pull
+      - name: Build PR images locally
+        if: github.event_name == 'pull_request'
+        run: |
+          docker buildx build --load -t ghcr.io/srj-bank-example/srj-postgres:18.7-1 ./postgres
+          docker buildx build --load -t ghcr.io/srj-bank-example/srj-postgres-pgbadger:14.0 --build-arg PGBADGER_VERSION=14.0 --build-arg PGBADGER_SHA256=C09EEF8A06E46C858E63E442B9D7B2219CFB79991C97D2A62F12CB29FFF91467 ./pgbadger
+          docker buildx build --load -t ghcr.io/srj-bank-example/srj-postgres-pgtune:0.1.0-b84749183c8d --build-arg PGTUNE_REPO=https://github.com/le0pard/pgtune.git --build-arg PGTUNE_COMMIT=b84749183c8d067c504dfafd67dae1b31018566c ./pgtune
+      - name: Prepare env
+        run: cp .env.example .env
+      - name: Start stack
+        run: docker compose --env-file .env -f compose.yaml up -d --wait --wait-timeout 300
+      - name: Smoke test
+        run: sh scripts/ci/smoke.sh
+      - name: Logs on failure
+        if: failure()
+        run: docker compose --env-file .env -f compose.yaml logs --no-color --tail=300
+      - name: Cleanup
+        if: always()
+        run: docker compose --env-file .env -f compose.yaml down -v

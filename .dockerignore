@@ -1,0 +1,9 @@
+.git
+.github
+.agents
+.env
+docs
+*.md
+.idea
+.vscode
+scripts

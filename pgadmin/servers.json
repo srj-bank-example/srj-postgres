@@ -1,0 +1,16 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "srj-postgres (Docker)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "postgres",
+      "Username": "postgres",
+      "SSLMode": "disable",
+      "SavePassword": true,
+      "PassFile": "/pgpass",
+      "Favorite": true
+    }
+  }
+}

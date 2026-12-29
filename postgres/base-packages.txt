@@ -1,0 +1,4 @@
+postgresql-18=18.7-1.pgdg13+5
+postgresql-client-18=18.7-1.pgdg13+5
+postgresql-common=297.pgdg13+1
+pgbackrest=2.60.2-1.pgdg13+1
