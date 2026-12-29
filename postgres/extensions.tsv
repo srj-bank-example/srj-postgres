@@ -61,7 +61,6 @@ postgis		postgresql-18-postgis-3	3.7.1+dfsg-1.pgdg13+1		postgres	0	SELECT EXISTS
 vector		postgresql-18-pgvector	1.0.0-1.pgdg13+1		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vector')	Vector similarity search
 vectorscale		postgresql-18-pgvectorscale	0.9.1-1PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'vectorscale')	DiskANN vector indexes
 pgroonga		postgresql-18-pgroonga	4.1.1-2PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgroonga')	Full text search for all languages
-age		postgresql-18-age	1.8.0-1PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'age')	Graph database queries
 pg_graphql		postgresql-18-pg-graphql	1.6.3-2PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_graphql')	GraphQL API over SQL
 pg_bigm		postgresql-18-pg-bigm	1.2-20261118PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_bigm')	Bigram full text indexing
 pg_jsonschema		postgresql-18-pg-jsonschema	0.3.4-4PGSTY~trixie		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_jsonschema')	JSON schema validation

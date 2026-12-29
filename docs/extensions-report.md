@@ -68,7 +68,6 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | `vector` | `postgresql-18-pgvector` | `1.0.0-1.pgdg13+1` | `postgres` | `default` | `0` | Vector similarity search |
 | `vectorscale` | `postgresql-18-pgvectorscale` | `0.9.1-1PGSTY~trixie` | `postgres` | `default` | `0` | DiskANN vector indexes |
 | `pgroonga` | `postgresql-18-pgroonga` | `4.1.1-2PGSTY~trixie` | `postgres` | `default` | `0` | Full text search for all languages |
-| `age` | `postgresql-18-age` | `1.8.0-1PGSTY~trixie` | `postgres` | `default` | `0` | Graph database queries |
 | `pg_graphql` | `postgresql-18-pg-graphql` | `1.6.3-2PGSTY~trixie` | `postgres` | `default` | `0` | GraphQL API over SQL |
 | `pg_bigm` | `postgresql-18-pg-bigm` | `1.2-20261118PGSTY~trixie` | `postgres` | `default` | `0` | Bigram full text indexing |
 | `pg_jsonschema` | `postgresql-18-pg-jsonschema` | `0.3.4-4PGSTY~trixie` | `postgres` | `default` | `0` | JSON schema validation |
@@ -96,3 +95,6 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | PG 19 | Missing official functional support for key extensions; using PG 18.7 instead. |
 
 Tools: pgAdmin 9.20.0, pgBackRest 2.60.2, pgBadger 14.0, pgHero v4.1.1, PoWA web 5.3.1, pgTune commit b84749183c8d, FerretDB 2.7.0, DocumentDB 1.3.
+
+- `age` excluded: creating the extension on this PG18.7 stack aborts the server with `FATAL: out of relcache_callback_list slots`.
+
