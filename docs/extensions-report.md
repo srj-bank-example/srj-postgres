@@ -25,8 +25,6 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | `tablefunc` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Table returning functions |
 | `tcn` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Triggered change notifications |
 | `unaccent` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Accent insensitive text search |
-| `xml2` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | XPath and XSLT helpers |
-| `adminpack` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Administrative support functions |
 | `amcheck` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Index consistency checks |
 | `dblink` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Cross database connections |
 | `file_fdw` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | Foreign tables over server files |

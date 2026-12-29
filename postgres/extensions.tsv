@@ -18,8 +18,6 @@ pg_surgery		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FR
 tablefunc		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'tablefunc')	Table returning functions
 tcn		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'tcn')	Triggered change notifications
 unaccent		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'unaccent')	Accent insensitive text search
-xml2		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'xml2')	XPath and XSLT helpers
-adminpack		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'adminpack')	Administrative support functions
 amcheck		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'amcheck')	Index consistency checks
 dblink		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'dblink')	Cross database connections
 file_fdw		postgresql-18	18.7-1.pgdg13+5		postgres	0	SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'file_fdw')	Foreign tables over server files
