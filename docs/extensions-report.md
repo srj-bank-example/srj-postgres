@@ -59,7 +59,6 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | `powa` | `postgresql-18-powa` | `5.3.0-2.pgdg13+1` | `postgres` | `monitor` | `0` | PoWA workload statistics |
 | `pg_duckdb` | `postgresql-18-pg-duckdb` | `1.2.3-1PGSTY~trixie` | `analytics` | `default` | `14` | DuckDB analytics engine |
 | `pg_repack` | `postgresql-18-repack` | `1.5.3-3.pgdg13+1` | `postgres` | `default` | `0` | Online table and index repacking |
-| `hypopg` | `postgresql-18-hypopg` | `1.4.6-1.pgdg13+1` | `postgres` | `default` | `0` | Hypothetical indexes |
 | `pgtap` | `postgresql-18-pgtap` | `1.3.4-2.pgdg13+1` | `postgres` | `default` | `0` | Database unit testing |
 | `pg_profile` | `postgresql-18-pg-profile` | `4.16-1PGSTY~trixie` | `postgres` | `default` | `0` | Workload profile reports |
 | `pg_partman` | `postgresql-18-partman` | `5.5.1-1.pgdg13+1` | `postgres` | `partman` | `0` | Partition management |
@@ -99,4 +98,7 @@ Tools: pgAdmin 9.20.0, pgBackRest 2.60.2, pgBadger 14.0, pgHero v4.1.1, PoWA web
 
 
 - `tdigest` excluded: standalone PGDG extension conflicts with `timescaledb_toolkit` (`cannot change name of input parameter state1`); t-digest functions remain available from TimescaleDB Toolkit.
+
+
+- `hypopg` excluded: CREATE EXTENSION caused PostgreSQL 18.7 connection loss/server crash in CI smoke.
 
