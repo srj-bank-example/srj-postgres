@@ -1,6 +1,7 @@
 [global]
 repo1-type=posix
 repo1-path=/pg/backup
+repo1-checksum-page=n
 repo1-retention-full=${PGBACKREST_RETENTION_FULL}
 repo1-retention-diff=${PGBACKREST_RETENTION_DIFF}
 repo1-retention-archive=2
