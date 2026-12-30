@@ -78,7 +78,6 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | `set_user` | `postgresql-18-set-user` | `4.3.0-2.pgdg13+1` | `postgres` | `default` | `0` | Controlled role switching |
 | `hll` | `postgresql-18-hll` | `2.21-2.pgdg13+1` | `postgres` | `default` | `0` | HyperLogLog cardinality |
 | `roaringbitmap` | `postgresql-18-roaringbitmap` | `1.3.0-1.pgdg13+1` | `postgres` | `default` | `0` | Compressed bitmap indexes |
-| `tdigest` | `postgresql-18-tdigest` | `1.4.7-2.pgdg13+1` | `postgres` | `default` | `0` | Quantile aggregates |
 | `topn` | `postgresql-18-topn` | `2.7.1-1PGSTY~trixie` | `postgres` | `default` | `0` | Top N aggregates |
 | `pgmq` | `postgresql-18-pgmq` | `1.13.2-1PGSTY~trixie` | `postgres` | `default` | `0` | PostgreSQL message queue |
 | `documentdb` | `postgresql-18-documentdb` | `1.3-1PGSTY~trixie` | `postgres` | `default` | `0` | MongoDB compatible document database |
@@ -97,4 +96,7 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 Tools: pgAdmin 9.20.0, pgBackRest 2.60.2, pgBadger 14.0, pgHero v4.1.1, PoWA web 5.3.1, pgTune commit b84749183c8d, FerretDB 2.7.0, DocumentDB 1.3.
 
 - `age` excluded: creating the extension on this PG18.7 stack aborts the server with `FATAL: out of relcache_callback_list slots`.
+
+
+- `tdigest` excluded: standalone PGDG extension conflicts with `timescaledb_toolkit` (`cannot change name of input parameter state1`); t-digest functions remain available from TimescaleDB Toolkit.
 
