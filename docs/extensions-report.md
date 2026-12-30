@@ -80,7 +80,7 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 | `roaringbitmap` | `postgresql-18-roaringbitmap` | `1.3.0-1.pgdg13+1` | `postgres` | `default` | `0` | Compressed bitmap indexes |
 | `topn` | `postgresql-18-topn` | `2.7.1-1PGSTY~trixie` | `postgres` | `default` | `0` | Top N aggregates |
 | `pgmq` | `postgresql-18-pgmq` | `1.13.2-1PGSTY~trixie` | `postgres` | `default` | `0` | PostgreSQL message queue |
-| `documentdb` | `postgresql-18-documentdb` | `1.3-1PGSTY~trixie` | `postgres` | `default` | `0` | MongoDB compatible document database |
+| `documentdb` | `postgresql-18-documentdb` | `1.3-1PGSTY~trixie` | `postgres` | `default` | `4` | MongoDB compatible document database |
 
 ## Excluded notable items
 
