@@ -6,7 +6,7 @@ PG 18.7 is used because PG 19 lacks official TimescaleDB, Apache AGE, pg_search 
 
 | Extension/module | Package | Version | Database | Schema | Preload | Purpose |
 | --- | --- | --- | --- | --- | --- | --- |
-| `(preload) pg_documentdb_core` | `postgresql-18-documentdb` | `1.3-1PGSTY~trixie` | `postgres` | `default` | `3` | DocumentDB core preload library |
+| `documentdb_core` | `postgresql-18-documentdb` | `1.3-1PGSTY~trixie` | `postgres` | `default` | `3` | DocumentDB core preload library |
 | `(preload) auto_explain` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `18` | Slow query execution plan logging |
 | `btree_gist` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | GiST operator classes for scalar types |
 | `btree_gin` | `postgresql-18` | `18.7-1.pgdg13+5` | `postgres` | `default` | `0` | GIN operator classes for scalar types |
