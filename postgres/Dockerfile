@@ -46,6 +46,7 @@ RUN rm -rf /etc/postgresql/18/main /var/lib/postgresql/18/main \
       /pg/log/pgBadger \
       /var/run/postgresql \
       /var/lib/postgresql/data \
+      /var/log/pgbackrest \
       /usr/local/share/postgres
 
 COPY --chmod=0644 postgresql.conf pg_hba.conf /etc/postgresql/
